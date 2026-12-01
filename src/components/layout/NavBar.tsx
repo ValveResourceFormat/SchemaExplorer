@@ -126,7 +126,7 @@ const Brand = styled.div`
   }
 
   @media (max-width: 767px) {
-    width: 60px;
+    width: 64px;
   }
 `;
 
