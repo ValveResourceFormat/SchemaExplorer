@@ -145,7 +145,7 @@ function useConsoleFilters() {
 
   const setHash = useCallback(
     (params: { kind?: string | null; search?: string; name?: string }, replace = false) => {
-      navigate({ hash: buildHash(params) }, { replace, preventScrollReset: true });
+      void navigate({ hash: buildHash(params) }, { replace, preventScrollReset: true });
     },
     [navigate],
   );

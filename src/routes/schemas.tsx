@@ -100,7 +100,7 @@ export default function SchemasPage() {
     // Entity design names: /cs2/server/trigger_multiple and /cs2/trigger_multiple
     const entity = validGame ? linkedEntity(context, module, scope) : undefined;
     if (entity) {
-      navigate(
+      void navigate(
         { pathname: schemaPath(game, entity.classModule, entity.class), hash: location.hash },
         { replace: true },
       );
@@ -110,7 +110,7 @@ export default function SchemasPage() {
     // The scope in another module of this game, like switching games does
     const page = sameSchemaPage(declarations, module, scope);
     if (page.scope) {
-      navigate(schemaPath(game, page.module, page.scope), { replace: true });
+      void navigate(schemaPath(game, page.module, page.scope), { replace: true });
       return;
     }
 
@@ -119,13 +119,13 @@ export default function SchemasPage() {
       for (const [gameId, lookup] of context.otherGamesLookup) {
         const match = lookup.get(scope);
         if (match) {
-          navigate(schemaPath(gameId, match.module, match.name), { replace: true });
+          void navigate(schemaPath(gameId, match.module, match.name), { replace: true });
           return;
         }
       }
     }
 
-    navigate(schemaPath(game, page.module), { replace: true });
+    void navigate(schemaPath(game, page.module), { replace: true });
   }, [gameParam, game, declarations, module, scope, navigate, context, location.hash]);
 
   return <DeclarationsPage context={context} />;

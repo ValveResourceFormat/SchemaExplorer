@@ -21,4 +21,4 @@ async function hydrate() {
   hydrateRoot(document, <HydratedRouter />);
 }
 
-hydrate();
+void hydrate();

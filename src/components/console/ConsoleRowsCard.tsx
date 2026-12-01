@@ -17,7 +17,7 @@ export function useConsoleRowLinks(gameId: GameId) {
     (name: string, e: React.MouseEvent) => {
       if (!isPlainLeftClick(e)) return;
       e.preventDefault();
-      navigate({ pathname: consolePath(gameId), hash: buildHash({ name }) });
+      void navigate({ pathname: consolePath(gameId), hash: buildHash({ name }) });
     },
     [navigate, gameId],
   );

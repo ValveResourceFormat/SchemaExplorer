@@ -525,7 +525,7 @@ export function SearchBox({
     ownSearchRef.current = newValue;
 
     startTransition(() => {
-      navigate({ pathname: baseUrl, hash }, { replace });
+      void navigate({ pathname: baseUrl, hash }, { replace });
     });
 
     setActiveIndex(0);

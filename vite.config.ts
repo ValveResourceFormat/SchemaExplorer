@@ -6,7 +6,7 @@ import { createLogger, defineConfig } from "vite-plus";
 
 export default defineConfig(({ mode }) => {
   const logger = createLogger();
-  const originalInfo = logger.info;
+  const originalInfo = logger.info.bind(logger);
   let prerenderCount = 0;
   logger.info = (msg, options) => {
     if (msg.startsWith("Prerender (html): ")) {
@@ -22,11 +22,6 @@ export default defineConfig(({ mode }) => {
   return {
     lint: {
       plugins: ["typescript", "unicorn", "oxc", "react-perf", "jsx-a11y"],
-      rules: {
-        "typescript/no-floating-promises": "off",
-        "typescript/require-array-sort-compare": "off",
-        "typescript/unbound-method": "off",
-      },
       options: { typeAware: true, typeCheck: true },
     },
     fmt: {

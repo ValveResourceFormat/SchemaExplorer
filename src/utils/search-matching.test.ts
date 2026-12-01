@@ -606,7 +606,7 @@ describe("similar names by typo", () => {
     expect(fieldRows).toHaveLength(1);
     const { hit, paired } = fieldRows[0];
     const modules = [hit.declaration.module, paired?.declaration.module];
-    expect(modules.sort()).toEqual(["client", "server"]);
+    expect(new Set(modules)).toEqual(new Set(["client", "server"]));
   });
 
   it("list the shorter names first, a class once", () => {

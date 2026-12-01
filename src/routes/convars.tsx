@@ -33,7 +33,7 @@ export default function ConvarsPage() {
 
   // Unknown games and games without convars go to the schemas page
   useEffect(() => {
-    if (!valid) navigate(schemaPath(game), { replace: true });
+    if (!valid) void navigate(schemaPath(game), { replace: true });
   }, [valid, game, navigate]);
 
   return <ConsolePage context={context} />;
