@@ -1,4 +1,4 @@
-import { test } from "vitest";
+import { test } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseSchemas, type SchemasJson } from "../data/schemas";

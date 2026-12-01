@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { buildContext, builtin, cls, field, search } from "../data/test-helpers";
 import {
   TIER_EXACT,

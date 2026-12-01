@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { SHOW_FILTER_NAMES, type ShowFilter } from "../data/show-filters";
 import { buildContext, buildTestContext, builtin, cls, field, search } from "../data/test-helpers";
 import type { Declaration, SchemaFieldType } from "../data/types";

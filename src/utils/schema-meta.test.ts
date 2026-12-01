@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { isoVersionDate, type SchemasJson } from "../data/schemas";
 import { buildContext, cls, field } from "../data/test-helpers";
 import { INTRINSIC_MODULE } from "../data/intrinsics";

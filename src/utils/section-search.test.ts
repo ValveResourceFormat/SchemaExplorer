@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import type { ConsoleItem, Declaration } from "../data/types";
 import { buildContext, builtin, cls, field, search } from "../data/test-helpers";
 import type { ConsoleMatch } from "./console-filtering";

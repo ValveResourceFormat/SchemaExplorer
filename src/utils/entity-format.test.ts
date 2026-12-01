@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { buildInheritedGroups, entityLabel, formatDescription } from "./entity-format";
 import type { EntityClass, EntityInput } from "../data/types";
 

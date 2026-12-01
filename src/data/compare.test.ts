@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { compareDeclarations } from "./compare";
 import type { SchemaClass, SchemaEnum, SchemaField } from "./types";
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { buildComponentEmbed, type EmbedPage } from "./discord-embed";
 import { formatFieldType } from "./format";
 import { declarations } from "../data/test-helpers";

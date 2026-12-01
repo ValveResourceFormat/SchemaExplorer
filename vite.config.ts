@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { reactRouter } from "@react-router/dev/vite";
 import wyw from "@wyw-in-js/vite";
-import { createLogger, defineConfig } from "vite";
+import { createLogger, defineConfig } from "vite-plus";
 
 export default defineConfig(({ mode }) => {
   const logger = createLogger();
@@ -20,6 +20,18 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
+    lint: {
+      plugins: ["typescript", "unicorn", "oxc", "react-perf", "jsx-a11y"],
+      rules: {
+        "typescript/no-floating-promises": "off",
+        "typescript/require-array-sort-compare": "off",
+        "typescript/unbound-method": "off",
+      },
+      options: { typeAware: true, typeCheck: true },
+    },
+    fmt: {
+      ignorePatterns: ["schemas/**", "/*.md", "/*.json"],
+    },
     customLogger: logger,
     // Prerendering runs through a Vite preview server, so React Router's child
     // compiler watches the project root. Without this, every prerendered page adds

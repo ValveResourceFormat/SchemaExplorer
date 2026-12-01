@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { allDeclarations, buildAllGameContexts, getGameContext } from "./derived";
 import { parseSchemas, type SchemasJson } from "./schemas";
 import { SHOW_FILTERS, countShowFilters, type ShowFilter } from "./show-filters";
