@@ -99,6 +99,7 @@ const Header = styled.header`
 
   @media (max-width: 767px) {
     gap: 8px;
+    padding-right: 12px;
   }
 `;
 
@@ -125,7 +126,7 @@ const Brand = styled.div`
   }
 
   @media (max-width: 767px) {
-    width: 64px;
+    width: 60px;
   }
 `;
 
