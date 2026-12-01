@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useMemo } from "react";
 import { flushSync } from "react-dom";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useParams } from "react-router";
 import { styled } from "@linaria/react";
@@ -22,6 +22,8 @@ import "./global.css";
 const OG_IMAGE_URL = SITE_ORIGIN + ogImage;
 /** The browser chrome and phone status bar match the navbar, which is --background in global.css */
 const THEME_COLORS = { light: "#f8f9fb", dark: "#0c131d" };
+const THEME_STORAGE_KEY = "theme";
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme:dark)";
 
 // Custom Discord link preview for declaration pages. It must be in the prerendered HTML
 function DiscordComponentEmbed() {
@@ -82,7 +84,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <DiscordComponentEmbed />
         <script
           dangerouslySetInnerHTML={{
-            __html: `var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark")`,
+            __html: `var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="dark"||(t!=="light"&&matchMedia("${SYSTEM_DARK_QUERY}").matches))document.documentElement.setAttribute("data-theme","dark")`,
           }}
         />
       </head>
@@ -117,28 +119,62 @@ export function HydrateFallback() {
   return null;
 }
 
+/** Whether the dark theme shows, from the stored theme or else the system one */
+function resolveDarkmode() {
+  const t = localStorage.getItem(THEME_STORAGE_KEY);
+  return t === "dark" || (t !== "light" && matchMedia(SYSTEM_DARK_QUERY).matches);
+}
+
+/** Centres the theme reveal circle on the button and sizes it to reach the farthest corner */
+function setRevealOrigin(button: Element) {
+  const rect = button.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  const style = document.documentElement.style;
+  style.setProperty("--theme-reveal-origin", `${x}px ${y}px`);
+  style.setProperty("--theme-reveal-radius", `${radius}px`);
+}
+
 export default function Root() {
   const [darkmode, setDarkmode] = React.useState(() => {
     if (typeof window === "undefined") return false;
-    const t = localStorage.getItem("theme");
-    return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches);
+    return resolveDarkmode();
   });
 
   useLayoutEffect(() => {
     applyTheme(darkmode);
   }, [darkmode]);
 
+  // The system theme applies while no theme is stored
+  useEffect(() => {
+    const systemDark = matchMedia(SYSTEM_DARK_QUERY);
+    const follow = () => setDarkmode(resolveDarkmode());
+    systemDark.addEventListener("change", follow);
+    return () => systemDark.removeEventListener("change", follow);
+  }, []);
+
   const appContext = useMemo(
     () => ({
       darkmode,
-      setDarkmode(dark: boolean) {
-        window.localStorage.setItem("theme", dark ? "dark" : "light");
-        const update = () => {
-          applyTheme(dark);
-          flushSync(() => setDarkmode(dark));
-        };
-        if (document.startViewTransition) document.startViewTransition(update);
-        else update();
+      toggleDarkmode(button: Element) {
+        const dark = !darkmode;
+
+        // A theme equal to the system one is not stored, so the site follows the system again
+        if (dark === matchMedia(SYSTEM_DARK_QUERY).matches) {
+          localStorage.removeItem(THEME_STORAGE_KEY);
+        } else {
+          localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
+        }
+
+        setRevealOrigin(button);
+
+        // The layout effect applies the theme inside the flush
+        document.startViewTransition({
+          update: () => flushSync(() => setDarkmode(dark)),
+          types: ["theme"],
+        });
       },
     }),
     [darkmode],

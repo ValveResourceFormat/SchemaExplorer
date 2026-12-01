@@ -133,10 +133,34 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Switching the theme crossfades the page instead of flipping every color at once */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 200ms;
+/* Switching the theme reveals the new scheme in a circle growing from the theme button */
+@media (prefers-reduced-motion: no-preference) {
+  :active-view-transition-type(theme)::view-transition-old(root),
+  :active-view-transition-type(theme)::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :active-view-transition-type(theme)::view-transition-new(root) {
+    animation: theme-reveal 500ms ease-out;
+  }
+}
+
+/* Colors under the reveal change at once instead of fading */
+:active-view-transition-type(theme) *,
+:active-view-transition-type(theme) *::before,
+:active-view-transition-type(theme) *::after {
+  transition: none !important;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-reveal-origin));
+  }
+
+  to {
+    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-origin));
+  }
 }
 
 html {

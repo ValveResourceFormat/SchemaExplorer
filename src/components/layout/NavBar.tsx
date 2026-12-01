@@ -69,11 +69,11 @@ export const NavBar = ({
 };
 
 export function ThemeButton() {
-  const { darkmode, setDarkmode } = useContext(AppContext);
+  const { darkmode, toggleDarkmode } = useContext(AppContext);
 
   return (
     <ThemeToggle
-      onClick={() => setDarkmode(!darkmode)}
+      onClick={(event) => toggleDarkmode(event.currentTarget)}
       title={darkmode ? "Switch to light theme" : "Switch to dark theme"}
       aria-label="Toggle dark theme"
     >
