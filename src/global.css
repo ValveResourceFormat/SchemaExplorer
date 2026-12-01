@@ -59,6 +59,12 @@
   --icon-red: #cf222e;
   --icon-salmon: #c4432b;
   --icon-gray: var(--text-dim);
+
+  /* Site logo colors, read by the s2v-logo symbol in icons.svg */
+  --logo-disc: #edf3fc;
+  --logo-ring: #32384d;
+  --logo-letter: #32384d;
+  --logo-digit: #32384d;
 }
 
 [data-theme="dark"] {
@@ -109,6 +115,11 @@
   --icon-pink: #c586c0;
   --icon-red: #f14c4c;
   --icon-salmon: #f48771;
+
+  --logo-disc: #242a40;
+  --logo-ring: #385283;
+  --logo-letter: #edf3fc;
+  --logo-digit: #242a40;
 }
 
 :root {
