@@ -5,8 +5,7 @@ import { GAME_LIST, type GameId } from "../../games-list";
 import { getGameContext, sameSchemaPage } from "../../data/derived";
 import { buildHash } from "../../utils/filtering";
 import { searchForSection, type SearchMode } from "../../utils/section-search";
-import { AppContext } from "../AppContext";
-import { GameIcon, KindIcon, SpriteIcon, UiIcon } from "../kind-icon/KindIcon";
+import { GameIcon, KindIcon, UiIcon } from "../kind-icon/KindIcon";
 import { Link } from "../Link";
 import {
   DeclarationsContext,
@@ -16,13 +15,11 @@ import {
 } from "../schema/DeclarationsContext";
 import { SearchContext } from "../search/SearchContext";
 import { OtherSectionContext, SECTIONS, sectionTotal } from "../search/useOtherSection";
+import { SITE_LINKS, ThemeButton, WIKI_LINK } from "./NavBar";
 import { SidebarCount } from "./Sidebar";
 import { currentRow, iconButton, sidebarRow } from "./sidebar-styles";
 
-/**
- * Brand, then where you are: the game and the section, each a list of rows. The page's own
- * list follows below it
- */
+/** The game and section rows, with the theme, close and site controls in the drawer */
 export function SidebarTop({
   section,
   count,
@@ -40,37 +37,37 @@ export function SidebarTop({
 }) {
   return (
     <Top>
-      <BrandRow>
-        <Brand href="https://s2v.app/">
-          <SpriteIcon id="s2v-logo" size={28} />
-          <span>Source 2 Viewer</span>
-        </Brand>
-        <ThemeButton />
-        {sidebarOpen && (
-          <IconButton onClick={onNavigate} aria-label="Close sidebar">
-            <UiIcon name="close" />
-          </IconButton>
-        )}
-      </BrandRow>
+      <DrawerOnly>
+        <DrawerBar>
+          <ThemeButton />
+          {sidebarOpen && (
+            <IconButton onClick={onNavigate} aria-label="Close sidebar">
+              <UiIcon name="close" />
+            </IconButton>
+          )}
+        </DrawerBar>
+        <Group aria-label="Sites">
+          <GroupLabel>Site</GroupLabel>
+          {SITE_LINKS.map((site) => (
+            <SiteRow
+              key={site.label}
+              to={site.to}
+              onClick={onNavigate}
+              data-current={site.current || undefined}
+              aria-current={site.current ? "page" : undefined}
+            >
+              {site.label}
+            </SiteRow>
+          ))}
+          <SiteRow to={WIKI_LINK.to} onClick={onNavigate}>
+            {WIKI_LINK.label}
+          </SiteRow>
+        </Group>
+      </DrawerOnly>
       <GameRows section={section} onNavigate={onNavigate} />
       <SectionRows section={section} count={count} onNavigate={onNavigate} />
       {show}
     </Top>
-  );
-}
-
-function ThemeButton() {
-  const { darkmode, setDarkmode } = useContext(AppContext);
-
-  return (
-    <ThemeToggle
-      onClick={() => setDarkmode(!darkmode)}
-      title={darkmode ? "Switch to light theme" : "Switch to dark theme"}
-      aria-label="Toggle dark theme"
-    >
-      <UiIcon className="moon" name="moon" />
-      <UiIcon className="sun" name="sun" />
-    </ThemeToggle>
   );
 }
 
@@ -205,40 +202,24 @@ const Top = styled.div`
   border-bottom: 1px solid var(--row-line);
 `;
 
-const BrandRow = styled.div`
+// Navbar items moved into the drawer on phones
+const DrawerOnly = styled.div`
+  @media (min-width: 768px) {
+    display: none;
+  }
+`;
+
+const DrawerBar = styled.div`
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
-  /* Centered on the navbar's search box next to it */
   height: 38px;
   margin: 4px 0 2px;
 `;
 
-const Brand = styled.a`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 16px;
-  text-decoration: none;
-  color: var(--text);
-  white-space: nowrap;
-`;
-
 const IconButton = styled.button`
   ${iconButton}
-`;
-
-// Pushes itself and the close button after it to the end of the row. The icon follows the theme
-// through CSS, because the prerendered page can't know it
-const ThemeToggle = styled.button`
-  ${iconButton}
-  margin-left: auto;
-
-  [data-theme="dark"] & > .sun,
-  :root:not([data-theme="dark"]) & > .moon {
-    display: none;
-  }
 `;
 
 const Group = styled.nav`
@@ -261,7 +242,7 @@ const GroupLabel = styled.div`
   padding: 8px 10px 4px 32px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-dim);
+  color: var(--highlight);
 `;
 
 const NavRow = styled(Link)`
@@ -270,4 +251,9 @@ const NavRow = styled(Link)`
   &[data-current] {
     ${currentRow}
   }
+`;
+
+// Indented to line up with the row text
+const SiteRow = styled(NavRow)`
+  padding-left: 32px;
 `;

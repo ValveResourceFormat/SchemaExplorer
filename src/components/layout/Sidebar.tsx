@@ -75,12 +75,17 @@ export const SidebarGroupHeader = styled.button`
   cursor: pointer;
   user-select: none;
   overflow: hidden;
+  outline-offset: -2px;
 
   &:hover {
     color: var(--text);
   }
 
   ${chevronBefore}
+
+  @media (max-width: 767px) {
+    height: 36px;
+  }
 `;
 
 /** A dim count at the end of a row */
@@ -100,21 +105,20 @@ export const SidebarWrapper = styled.nav`
   overflow: hidden;
   min-width: 0;
   padding: 6px 8px 4px 10px;
-  margin-right: 32px;
+  border-right: 1px solid var(--group-border);
   background-color: var(--sidebar);
   position: sticky;
-  top: 0;
-  height: 100dvh;
+  top: var(--navbar-height);
+  height: calc(100dvh - var(--navbar-height));
   align-self: start;
 
-  @media (max-width: 1100px) {
-    margin-right: 24px;
-  }
-
-  @media (max-width: 768px) {
-    margin-right: 0;
+  @media (max-width: 767px) {
+    height: auto;
     flex: 1;
     min-height: 0;
+    align-self: stretch;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
   }
 `;
 
@@ -122,4 +126,12 @@ export const SidebarList = styled.div`
   flex: 1;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--highlight) 33%, transparent) transparent;
+
+  /* The drawer scrolls the list along with the controls */
+  @media (max-width: 767px) {
+    flex: none;
+    overflow: visible;
+  }
 `;

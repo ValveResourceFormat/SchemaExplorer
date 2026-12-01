@@ -280,7 +280,7 @@ const NetworkList = styled.div`
     ${dimLink}
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0;
   }
@@ -289,7 +289,7 @@ const NetworkList = styled.div`
 const ListLabel = styled.span`
   color: var(--text-dim);
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     &:not(:first-child) {
       margin-top: 6px;
     }

@@ -32,10 +32,7 @@ export function PageProviders({
   );
 }
 
-/**
- * Sidebar on the left, navbar and content on the right. On mobile the sidebar
- * becomes a drawer opened from the navbar menu button.
- */
+/** Navbar, sidebar and content, with the sidebar as a drawer on phones */
 export function PageShell({
   section,
   count,
@@ -89,6 +86,7 @@ export function PageShell({
 
   return (
     <OtherSectionContext.Provider value={otherSection}>
+      <NavBar onMenuClick={openSidebar} section={section} />
       <PageGrid>
         <MobileSidebarOverlay data-open={sidebarOpen || undefined} onClick={closeSidebar} />
         <SidebarPanel
@@ -110,24 +108,30 @@ export function PageShell({
             {sidebar({ onNavigate: closeSidebar })}
           </SidebarWrapper>
         </SidebarPanel>
-        <ContentColumn>
-          <NavBar onMenuClick={openSidebar} section={section} />
-          {children}
-        </ContentColumn>
+        <ContentColumn>{children}</ContentColumn>
       </PageGrid>
     </OtherSectionContext.Provider>
   );
 }
 
+// Centred beside the sidebar up to the maximum width
 const ContentColumn = styled.div`
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 1100px;
   min-width: 0;
   min-height: 0;
-  padding-right: 32px;
+  margin: 0 auto;
+  padding: 0 32px;
+  color: var(--text-body);
 
-  @media (max-width: 768px) {
-    padding: 0 8px;
+  @media (max-width: 1100px) {
+    padding: 0 24px;
+  }
+
+  @media (max-width: 767px) {
+    padding: 0 16px;
   }
 `;
 
@@ -136,7 +140,7 @@ const ContentColumn = styled.div`
 const MobileSidebarOverlay = styled.div`
   display: none;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: block;
     position: fixed;
     inset: 0;
@@ -167,7 +171,7 @@ const SidebarPanel = styled.div`
     outline: none;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     position: fixed;
     top: 0;
@@ -191,7 +195,7 @@ const SidebarPanel = styled.div`
     }
   }
 
-  @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
     transform: none;
     opacity: 0;
     transition:
@@ -209,14 +213,10 @@ const SidebarPanel = styled.div`
 
 const PageGrid = styled.div`
   display: grid;
-  grid-template-columns: 372px 1fr;
-  min-height: 100dvh;
+  grid-template-columns: 256px 1fr;
+  min-height: calc(100dvh - var(--navbar-height));
 
-  @media (max-width: 1100px) {
-    grid-template-columns: 300px 1fr;
-  }
-
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-template-columns: 1fr;
   }
 `;

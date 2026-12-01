@@ -42,7 +42,7 @@ const MemberHex = styled(Link)`
 const MemberValues = styled.div`
   display: contents;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     align-items: baseline;
     gap: 12px;

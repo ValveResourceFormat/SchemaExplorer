@@ -37,19 +37,26 @@ export const sidebarRow = `
   gap: 6px;
   width: 100%;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 8px 0 10px;
   border: none;
-  border-left: 2px solid transparent;
+  border-radius: 8px;
   background: transparent;
   font: inherit;
   font-size: 14px;
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
-  color: var(--text);
+  color: var(--text-dim);
   cursor: pointer;
+  /* Keeps the focus ring inside the pill */
+  outline-offset: -2px;
   /* Links too. The pressed background replaces the browser's tap flash */
   -webkit-tap-highlight-color: transparent;
+
+  /* Taller touch targets in the drawer */
+  @media (max-width: 767px) {
+    height: 36px;
+  }
 
   > svg {
     flex-shrink: 0;
@@ -57,19 +64,22 @@ export const sidebarRow = `
     border-radius: 3px;
   }
 
-  ${hoverAndPress("background: var(--group-members);")}
+  ${hoverAndPress(`
+    background: var(--sidebar-row-hover);
+    color: var(--text);
+  `)}
 `;
 
 /** The game and section being shown, and the show filter that's on */
 export const currentRow = `
   font-weight: 600;
   background: var(--group);
+  color: var(--text);
 `;
 
 /** The row of the page being shown, or a filter that's on */
 export const sidebarRowSelected = `
   font-weight: 600;
-  background: color-mix(in srgb, var(--highlight) 9%, transparent);
-  border-left-color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 15%, transparent);
   color: var(--highlight);
 `;

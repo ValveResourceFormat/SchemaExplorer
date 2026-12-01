@@ -381,7 +381,7 @@ const OffsetCell = styled.div`
   align-items: center;
   column-gap: 10px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -404,7 +404,7 @@ const OffsetLink = styled(Link)`
     opacity: 0.65;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     gap: 10px;
   }
@@ -422,7 +422,7 @@ const BitRange = styled.span`
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     flex-basis: 100%;
     text-align: right;
   }
@@ -442,14 +442,14 @@ const FieldType = styled.div`
   overflow-wrap: anywhere;
 
   /* After the offset, which is on the line of the name */
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     order: 1;
   }
 `;
 
 /** After the type, which comes after the offset on phones */
 const FieldNotes = styled(RowNotes)`
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     order: 1;
   }
 `;

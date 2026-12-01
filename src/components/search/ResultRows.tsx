@@ -159,7 +159,7 @@ const FieldGrid = styled.div`
   min-height: 22px;
 
   /* The field goes on the first line, the class, the type and its modules wrap on the second */
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     flex-wrap: wrap;
     gap: 2px 8px;
@@ -176,7 +176,7 @@ const ClassCell = styled(Cell)`
     flex-shrink: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: contents;
     font-size: 13px;
     color: var(--text-dim);
@@ -189,7 +189,7 @@ const ClassLink = styled(AnchorName)`
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     overflow: visible;
     white-space: normal;
   }
@@ -210,7 +210,7 @@ const ModuleCell = styled.span`
     min-width: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: contents;
   }
 `;
@@ -236,7 +236,7 @@ const FieldCell = styled(Cell)`
     min-width: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     flex: 0 0 100%;
   }
 `;
@@ -246,7 +246,7 @@ const TypeCell = styled(Cell)`
   grid-row: 1;
   gap: 0 8px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: contents;
     font-size: 13px;
     color: var(--text-dim);
@@ -297,7 +297,7 @@ const TableTitle = styled.span`
 const ColumnHead = styled.span`
   font-size: 12px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: none;
   }
 `;

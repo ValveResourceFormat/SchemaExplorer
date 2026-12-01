@@ -380,7 +380,7 @@ const Header = styled.div`
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 12px;
-  margin: 4px 0 0 4px;
+  margin: 32px 0 0 4px;
 `;
 
 const HeaderActions = styled.div`
@@ -393,5 +393,4 @@ const HeaderActions = styled.div`
 const Intro = styled.p`
   margin: 8px 0 0 4px;
   font-size: 15px;
-  color: var(--text-dim);
 `;

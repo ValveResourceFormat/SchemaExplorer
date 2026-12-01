@@ -1,32 +1,26 @@
 @font-face {
-  font-family: InterVariable;
+  font-family: Manrope;
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("inter-ui/variable-latin/InterVariable-subset.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: InterVariable;
-  font-style: italic;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("inter-ui/variable-latin/InterVariable-Italic-subset.woff2") format("woff2");
+  src: url("./fonts/Manrope.woff2") format("woff2");
 }
 
 :root {
   color-scheme: light;
   --background: #f8f9fb;
-  --highlight: #4a8c2a;
+  --highlight: #1c64d9;
   --text: #1a1d21;
   --text-dim: #5f6672;
+  --text-body: var(--text);
+  --download-text: #1553b8;
 
   --sidebar: #eceef3;
   --group: #ffffff;
   --group-members: #f0f1f5;
   --group-shadow: 0 1px 3px #0000000a, 0 1px 2px #0000000f;
   --group-border: #e0e2e8;
-  --search-highlight: #fef9c3;
+  --search-highlight: color-mix(in srgb, var(--highlight) 15%, transparent);
   --row-line: #0000000f;
   --row-hover: #00000006;
 
@@ -37,10 +31,10 @@
   --syntax-intrinsic: #8250af;
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: #cdd0d6;
+  --scrollbar-thumb: rgb(28 100 217 / 40%);
 
-  --searchbox-background: #eceef3;
-  --searchbox-placeholder: #9ca3af;
+  --searchbox-placeholder: #6b7280;
+  --sidebar-row-hover: #e2e5ec;
 
   --cross-game-offsets: #5b8ab5;
   --cross-game-differs: #c97a1e;
@@ -69,18 +63,19 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #0c131d;
-  --highlight: #6dbf3a;
-  --text: #e4e6ea;
-  --text-dim: #8b909a;
+  --background: hsl(216 40% 8%);
+  --highlight: #63a1ff;
+  --text: #fff;
+  --text-dim: hsl(216 30% 78%);
+  --text-body: hsl(216 30% 88%);
+  --download-text: var(--highlight);
 
-  --sidebar: #090e15;
-  --group: #181a21;
-  --group-members: #1e2028;
+  --sidebar: hsl(216 40% 6%);
+  --group: hsl(216 50% 10%);
+  --group-members: hsl(216 50% 13%);
   --group-shadow: 0 1px 3px #00000033, 0 1px 2px #00000044;
-  --group-border: #262930;
-  --search-highlight: #6dbf3a20;
-  --row-line: #ffffff0f;
+  --group-border: rgb(71 168 255 / 12%);
+  --row-line: rgb(71 168 255 / 12%);
   --row-hover: #ffffff08;
 
   --syntax-literal: #79c0ff;
@@ -89,10 +84,10 @@
   --syntax-intrinsic: #d2a8ff;
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: #363a42;
+  --scrollbar-thumb: rgb(71 168 255 / 50%);
 
-  --searchbox-background: #090e15;
-  --searchbox-placeholder: #6b7280;
+  --searchbox-placeholder: hsl(216 15% 62%);
+  --sidebar-row-hover: var(--group-members);
 
   --cross-game-offsets: #6ba3d6;
   --cross-game-differs: #e0953a;
@@ -121,7 +116,7 @@
   --mask-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.15 5.85l4.5 4.5c.19.2.51.2.7 0l4.5-4.5c.2-.19.2-.51 0-.7-.19-.2-.51-.2-.7 0L8 9.29 3.85 5.15c-.19-.2-.51-.2-.7 0-.2.19-.2.51 0 .7z'/%3E%3C/svg%3E");
 
   /* The sticky navbar, sticky headers go below it */
-  --navbar-height: 57px;
+  --navbar-height: 64px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -163,13 +158,13 @@ body {
   margin: 0;
   background-color: var(--background);
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
   font-family:
-    InterVariable, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell,
-    "Open Sans", "Helvetica Neue", sans-serif;
+    Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial,
+    sans-serif;
   font-size: 16px;
+  font-weight: 500;
   font-variant-ligatures: no-contextual;
-  /* Distinct I, l, and 1, and 0 and O, which identifiers like m_lFoo and m_IFoo depend on */
-  font-feature-settings: "ss04";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -190,6 +185,19 @@ samp {
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Headings keep the full text colour inside the dimmer body text */
+h1,
+h2,
+h3 {
+  color: var(--text);
+}
+
+/* Zero specificity, so a component's own outline rules win */
+:where(:focus-visible) {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
 }
 
 ::selection {

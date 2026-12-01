@@ -33,7 +33,7 @@ export type IconKind =
   | "github";
 
 /** Interface icons that take the text color, drawn with UiIcon */
-export type UiIconName = "search" | "close" | "menu" | "check" | "sun" | "moon";
+export type UiIconName = "search" | "close" | "menu" | "check";
 
 import ICONS_URL from "../../icons.svg?url";
 import type { GameId } from "../../games-list";

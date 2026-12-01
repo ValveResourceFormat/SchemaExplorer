@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useParams } from "react-router";
 import { styled } from "@linaria/react";
@@ -40,6 +41,29 @@ type SidebarRow =
   | { type: "item"; declaration: Declaration };
 
 const ROW_HEIGHT = 28;
+/** Row height in the phone drawer, as in sidebarRow */
+const DRAWER_ROW_HEIGHT = 36;
+const DRAWER_QUERY = "(max-width: 767px)";
+
+function subscribeDrawer(onChange: () => void) {
+  const query = matchMedia(DRAWER_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useDrawer() {
+  return useSyncExternalStore(
+    subscribeDrawer,
+    () => matchMedia(DRAWER_QUERY).matches,
+    () => false,
+  );
+}
+
+function useRowHeight() {
+  const drawer = useDrawer();
+  return drawer ? DRAWER_ROW_HEIGHT : ROW_HEIGHT;
+}
+
 /** Rows above the active one, which also sets where the hydrated list starts scrolled to */
 const STATIC_BEFORE = 19;
 /** Every prerendered page carries these rows, enough to fill a tall screen until hydration */
@@ -216,9 +240,14 @@ const VirtualizedList = ({
   const navigatedFromSidebarRef = useRef(false);
   const isInitialMount = useRef(true);
 
+  const drawer = useDrawer();
+  const rowHeight = useRowHeight();
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const scrolledToActiveRef = useRef(false);
+
   const [initialOffset] = useState(() => {
     const target = activeIndex >= 0 ? activeIndex : 0;
-    return Math.max(0, target - STATIC_BEFORE) * ROW_HEIGHT;
+    return Math.max(0, target - STATIC_BEFORE) * rowHeight;
   });
 
   const setParentRef = useCallback(
@@ -250,14 +279,47 @@ const VirtualizedList = ({
     [stickyIndexes],
   );
 
+  // In the drawer the controls above the list share its scroll area
+  useLayoutEffect(() => {
+    const list = parentRef.current;
+    if (!drawer || !list) {
+      setScrollMargin(0);
+      return;
+    }
+
+    const updateMargin = () => setScrollMargin(list.offsetTop);
+    updateMargin();
+    const observer = new ResizeObserver(updateMargin);
+    if (list.previousElementSibling) observer.observe(list.previousElementSibling);
+    return () => observer.disconnect();
+  }, [drawer]);
+
   const virtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    getScrollElement: () =>
+      drawer ? (parentRef.current?.parentElement ?? null) : parentRef.current,
+    estimateSize: () => rowHeight,
     overscan: 20,
     rangeExtractor,
     initialOffset,
+    scrollMargin,
   });
+
+  useEffect(() => {
+    virtualizer.measure();
+  }, [virtualizer, rowHeight]);
+
+  // Center the active row in the drawer once, after the virtualizer's own initial scroll
+  useLayoutEffect(() => {
+    const list = parentRef.current;
+    if (!drawer || !list?.parentElement || scrolledToActiveRef.current) return;
+    scrolledToActiveRef.current = true;
+    if (activeIndex < 0) return;
+
+    const rowTop = list.offsetTop + activeIndex * rowHeight;
+    const offset = rowTop - (list.parentElement.clientHeight - rowHeight) / 2;
+    virtualizer.scrollToOffset(Math.max(0, offset));
+  }, [drawer, activeIndex, rowHeight, virtualizer]);
 
   // Scroll to active item on navigation (skip if the click came from the sidebar)
   useEffect(() => {
@@ -278,8 +340,8 @@ const VirtualizedList = ({
 
     // Reset wrapper scroll in case the browser scrolled it
     const wrapper = parentRef.current?.parentElement;
-    if (wrapper) wrapper.scrollTop = 0;
-  }, [activeModule, scope, activeIndex, virtualizer]);
+    if (wrapper && !drawer) wrapper.scrollTop = 0;
+  }, [activeModule, scope, activeIndex, virtualizer, drawer]);
 
   const handleSidebarNavigate = useCallback(() => {
     navigatedFromSidebarRef.current = true;
@@ -299,11 +361,14 @@ const VirtualizedList = ({
               style={{
                 ...(isActiveSticky
                   ? { position: "sticky", zIndex: 1 }
-                  : { position: "absolute", transform: `translateY(${virtualRow.start}px)` }),
+                  : {
+                      position: "absolute",
+                      transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+                    }),
                 top: 0,
                 left: 0,
                 width: "100%",
-                height: ROW_HEIGHT,
+                height: rowHeight,
               }}
             >
               {row.type === "header" ? (
@@ -404,7 +469,7 @@ export const DeclarationsSidebar = ({ onNavigate }: { onNavigate?: () => void })
           <SidebarUl>
             {staticRows.map((row) =>
               row.type === "header" ? (
-                <li key={`h-${row.module}`} style={{ height: ROW_HEIGHT }}>
+                <li key={`h-${row.module}`}>
                   <SidebarGroupHeader>
                     <ModuleLabel module={row.module} />
                     <SidebarCount>{row.count.toLocaleString("en-US")}</SidebarCount>

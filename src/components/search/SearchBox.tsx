@@ -15,10 +15,10 @@ import type { SearchMode } from "../../utils/section-search";
 
 export const SearchInput = styled.input`
   width: 100%;
-  padding: 8px 14px;
-  border: none;
+  padding: 7px 13px;
+  border: 1px solid var(--group-border);
   border-radius: 8px;
-  background: var(--searchbox-background);
+  background: var(--group);
   color: var(--text);
   font-size: 16px;
   outline: none;
@@ -261,8 +261,10 @@ const SearchPlaceholder = styled.div`
 const TagPopup = styled.div`
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
   right: 0;
+  width: 560px;
+  min-width: 100%;
+  max-width: calc(100vw - 24px);
   background: var(--group);
   border: 1px solid var(--group-border);
   border-radius: 8px;
@@ -296,13 +298,17 @@ const TagItem = styled.button`
   &:hover {
     background: var(--group-members);
   }
+
+  & > svg {
+    flex-shrink: 0;
+  }
 `;
 
 const TagItemText = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1px;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 `;
 
@@ -320,7 +326,7 @@ const TagItemExample = styled.span`
   font-size: 11px;
   color: var(--text-dim);
   opacity: 0.6;
-  flex-shrink: 0;
+  text-align: right;
 `;
 
 const ValueCount = styled.span`

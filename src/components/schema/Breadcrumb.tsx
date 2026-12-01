@@ -6,7 +6,7 @@ import { canonicalUrl, getGameDef } from "../../games-list";
 import { moduleLabel } from "../../data/modules";
 
 const BreadcrumbNav = styled.nav`
-  margin: 0 0 10px 4px;
+  margin: 16px 0 10px 4px;
   font-size: 13px;
 `;
 

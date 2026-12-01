@@ -185,7 +185,6 @@ const Type = styled.span`
 
 const Value = styled.span`
   font-size: 14px;
-  color: var(--text);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -211,7 +210,7 @@ const Chips = styled.div`
   align-items: center;
   gap: 4px 8px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     margin-left: 0;
     flex-basis: 100%;
     order: 10;
@@ -237,7 +236,7 @@ const Help = styled.div`
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     margin-left: 0;
   }
 `;

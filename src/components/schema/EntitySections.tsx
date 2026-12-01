@@ -196,7 +196,7 @@ const ComponentList = styled.span`
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -205,7 +205,7 @@ const ComponentList = styled.span`
 const ComponentEntry = styled.span`
   display: contents;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -333,7 +333,7 @@ const PulseMark = styled.span`
   vertical-align: middle;
   color: var(--text-dim);
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     &::after {
       content: "Pulse node";
       font-size: 13px;

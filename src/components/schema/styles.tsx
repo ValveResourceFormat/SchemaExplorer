@@ -10,7 +10,6 @@ export const CardBlock = styled.div`
   border: 1px solid var(--group-border);
   border-radius: 10px;
   box-shadow: var(--group-shadow);
-  color: var(--text);
   font-size: 16px;
   line-height: 1.6;
 `;
@@ -21,7 +20,7 @@ export const Dim = styled.span`
 `;
 
 export const AnchorName = styled(Link)`
-  color: inherit;
+  color: var(--text);
   text-decoration: none;
 
   &:hover {
@@ -46,7 +45,7 @@ export const PageTitle = styled.h1`
   min-width: 0;
   margin: 0;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   /* Long class names break anywhere, titles with spaces between words */
   overflow-wrap: anywhere;
@@ -254,7 +253,7 @@ export const Table = styled.div`
     border-top: none;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -271,7 +270,7 @@ const rowStyles = `
     border-top: 1px solid var(--row-line);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: flex;
     flex-wrap: wrap;
     column-gap: 12px;
@@ -303,7 +302,7 @@ export const TableHead = styled.div`
   font-weight: 500;
   color: var(--text-dim);
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     display: none;
   }
 `;

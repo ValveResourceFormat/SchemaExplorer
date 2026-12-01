@@ -8,7 +8,7 @@ export const ContentWrapper = styled.main`
   padding-bottom: 24px;
   min-width: 0;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-column: 1;
     padding-bottom: 16px;
   }
@@ -21,7 +21,7 @@ export const TextMessage = styled.div`
   color: var(--text-dim);
   text-align: center;
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     margin-top: 20px;
     font-size: 20px;
   }

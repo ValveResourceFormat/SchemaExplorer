@@ -49,7 +49,7 @@ const DetailRow = styled.div`
     min-width: 0;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
