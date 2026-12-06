@@ -31,7 +31,7 @@ export const NavBar = ({
   return (
     <Header>
       <Brand>
-        <BrandHome href={HOME_URL}>
+        <BrandHome href={HOME_URL} aria-label="Source 2 Viewer">
           <SpriteIcon id="s2v-logo" size={40} />
           <Wordmark>Source 2 Viewer</Wordmark>
         </BrandHome>
