@@ -9,7 +9,9 @@ import type {
   SchemaField,
   SchemaFieldType,
   SchemaParent,
+  PanoramaPanel,
 } from "./types.ts";
+import { buildPanoramaLookups, type PanoramaLookups } from "./panorama.ts";
 import type { ParsedSchemas } from "./schemas.ts";
 import type { GameId } from "../games-list.ts";
 import { GAME_LIST } from "../games-list.ts";
@@ -79,7 +81,11 @@ export type GameContext = EntityLookups & {
   /** Whether the dump has network data, older ones like Half-Life: Alyx's don't */
   hasNetwork: boolean;
   error: string | null;
-};
+  /** Panel types whose name no other game with panel data has, in any module */
+  panoramaExclusive: Set<PanoramaPanel>;
+  /** Other games that have panel data, name → panels with that name */
+  otherPanoramaByName: Map<GameId, Map<string, PanoramaPanel[]>>;
+} & PanoramaLookups;
 
 export function declarationKey(module: string, name: string): string {
   return `${module}/${name}`;
@@ -552,9 +558,14 @@ export function buildAllGameContexts(
   contexts.clear();
 
   const consoleNames = new Map<GameId, Set<string>>();
+  const panoramaLookups = new Map<GameId, PanoramaLookups>();
+  const panoramaNames = new Map<GameId, Set<string>>();
   for (const g of GAME_LIST) {
     const items = loaded.get(g.id)?.consoleItems ?? [];
     consoleNames.set(g.id, new Set(items.map((i) => i.name.toLowerCase())));
+    const lookups = buildPanoramaLookups(loaded.get(g.id)?.panoramaPanels ?? []);
+    panoramaLookups.set(g.id, lookups);
+    panoramaNames.set(g.id, new Set(lookups.panoramaByName.keys()));
   }
 
   for (const g of GAME_LIST) {
@@ -621,9 +632,40 @@ export function buildAllGameContexts(
       enumConVars: buildEnumConVars(consoleItems),
       hasNetwork: hasNetworkData(declarations),
       ...buildEntityLookups(schema?.entities ?? [], declarations),
+      ...panoramaLookups.get(g.id)!,
+      panoramaExclusive: exclusivePanels(g.id, panoramaLookups, panoramaNames),
+      otherPanoramaByName: otherPanoramaLookups(g.id, panoramaLookups, panoramaNames),
       error: errors.get(g.id) ?? null,
     });
   }
+}
+
+/** Games with panel data, other than this one. Games without panels are left out */
+function otherPanoramaLookups(
+  gameId: GameId,
+  lookups: Map<GameId, PanoramaLookups>,
+  names: Map<GameId, Set<string>>,
+): Map<GameId, Map<string, PanoramaPanel[]>> {
+  const others = new Map<GameId, Map<string, PanoramaPanel[]>>();
+  for (const other of GAME_LIST) {
+    if (other.id === gameId) continue;
+    if ((names.get(other.id)?.size ?? 0) === 0) continue;
+    others.set(other.id, lookups.get(other.id)!.panoramaByName);
+  }
+  return others;
+}
+
+function exclusivePanels(
+  gameId: GameId,
+  lookups: Map<GameId, PanoramaLookups>,
+  names: Map<GameId, Set<string>>,
+): Set<PanoramaPanel> {
+  const others = [...otherPanoramaLookups(gameId, lookups, names).values()];
+  const exclusive = new Set<PanoramaPanel>();
+  for (const panel of lookups.get(gameId)!.panoramaPanels) {
+    if (inNoOtherGame(panel.name, others)) exclusive.add(panel);
+  }
+  return exclusive;
 }
 
 export function getGameContext(gameId: GameId): GameContext {

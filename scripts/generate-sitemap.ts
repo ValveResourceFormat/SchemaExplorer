@@ -52,7 +52,7 @@ for (const game of GAME_LIST) {
   const data: SchemasJson = JSON.parse(
     await readFile(resolve(schemasDir, `${game.id}.json`), "utf-8"),
   );
-  const { declarations, consoleItems, metadata } = parseSchemas(data);
+  const { declarations, consoleItems, panoramaPanels, metadata } = parseSchemas(data);
 
   // Pages without a date of their own changed with the dump at the latest. One-off dumps have none
   const versionDate = isoVersionDate(metadata.versionDate) ?? undefined;
@@ -93,6 +93,16 @@ for (const game of GAME_LIST) {
 
   if (consoleItems.length > 0) {
     mainUrls.push({ loc: `${SITE_ORIGIN}${basePath}/${game.id}/convars`, lastmod: versionDate });
+  }
+
+  if (panoramaPanels.length > 0) {
+    mainUrls.push({ loc: `${SITE_ORIGIN}${basePath}/${game.id}/panorama`, lastmod: versionDate });
+    for (const panel of panoramaPanels) {
+      gameUrls.push({
+        loc: `${SITE_ORIGIN}${basePath}/${game.id}/panorama/${panel.module}/${panel.name}`,
+        lastmod: versionDate,
+      });
+    }
   }
 
   const gameFile = `sitemap-${game.id}.xml`;

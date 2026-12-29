@@ -33,6 +33,7 @@ const games = await Promise.all(
       hasNetworkMetadata: json.includes('"MNetworkEnable"'),
       hasNetwork: json.includes('"network":'),
       hasEntities: (raw.entities?.length ?? 0) > 0,
+      hasPanorama: (raw.panoramaPanels?.length ?? 0) > 0,
     };
   }),
 );
@@ -47,7 +48,7 @@ const gameLines = games
   .join("\n");
 
 const exampleFile = games[0].file;
-const gamesWith = (has: "hasEntities" | "hasNetwork" | "hasNetworkMetadata") =>
+const gamesWith = (has: "hasEntities" | "hasNetwork" | "hasNetworkMetadata" | "hasPanorama") =>
   games
     .filter((g) => g[has])
     .map((g) => g.name)
@@ -55,13 +56,15 @@ const gamesWith = (has: "hasEntities" | "hasNetwork" | "hasNetworkMetadata") =>
 const entityGames = gamesWith("hasEntities");
 const netMetadataGames = gamesWith("hasNetworkMetadata");
 const netGames = gamesWith("hasNetwork");
+const panoramaGames = gamesWith("hasPanorama");
 
-// The "JSON structure" section below must match the raw types: RawSchemaClass, RawSchemaEnum, and
-// SchemasJson in src/data/schemas.ts, and SchemaFieldType and SchemaMetadataEntry in
-// src/data/types.ts.
+// The "JSON structure" section below must match the raw types: RawSchemaClass, RawSchemaEnum,
+// RawPanoramaPanel, and SchemasJson in src/data/schemas.ts, and SchemaFieldType and
+// SchemaMetadataEntry in src/data/types.ts.
 const text = `# Source 2 Schema Explorer
 
-This file describes the engine schemas, entity classes, convars, and commands of Source 2 games.
+This file describes the engine schemas, entity classes, convars, commands, and Panorama panel
+types of Source 2 games.
 Do not crawl the site. The site has no API. Download the JSON of a game and query it with a script,
 for example with jq or node. The games are:
 
@@ -75,7 +78,8 @@ All offsets and sizes are from the Windows memory layout.
 
 \`\`\`
 { generator, revision, version_date, version_time, classes: Class[], enums: Enum[],
-  convars?: ConVar[], commands?: Command[], entities?: Entity[] }
+  convars?: ConVar[], commands?: Command[], entities?: Entity[],
+  panoramaPanels?: PanoramaPanel[] }
 Class  { module, name, size?, alignment?, flags?: string[], parents?: {module,name,offset?}[],
          fields?: Field[], metadata?: Meta[], network?: ClassNet }
        // size and offsets: in bytes. Games that are not kept up to date have no sizes and no
@@ -189,6 +193,19 @@ Output  { name, params?: Param[], description? }
 Param   { name, type, enumModule? }
        // type: PVAL_*. The type can have a subtype, for example "PVAL_EHANDLE:func_mover".
        // enumModule: the module of a PVAL_SCHEMA_ENUM:Name enum, also nested.
+PanoramaPanel { name, module, parent?, factory?, attributes?: string[] }
+       // Only ${panoramaGames} have panoramaPanels. Older dumps omit the key.
+       // Static factory registration: XML type names, parent types, and the XML attributes
+       // the factory lists. JavaScript methods and properties are not dumped.
+       // name: the engine layout name, like Label. Reserved HTML tags use names like a, b, em.
+       // parent: the parent panel type name in the same module. Omitted when the type has none
+       // (Panel itself, and reserved HTML tags).
+       // factory: written only as false for reserved names with no create factory. A normal
+       // creatable type omits this key.
+       // attributes: XML attribute names, sorted. Omitted when the factory lists none. Panel
+       // lists the shared attributes panorama registers for every panel type. Child types do
+       // not repeat those names. Event handlers such as onload are not dumped.
+       // The same type name can appear in more than one module.
 \`\`\`
 
 The key of a declaration is the pair (module, name). The same name can be in more than one
@@ -212,6 +229,9 @@ gunzip -c ${exampleFile} | jq '.enums[] | select(.name=="MoveType_t").members[] 
 
 # Find class names by substring, for example a renamed class or a class in another module
 gunzip -c ${exampleFile} | jq -r '.classes[] | select(.name | test("CreateWithinSphere")) | .module + "/" + .name'
+
+# Panorama panel types, when the dump has them
+gunzip -c ${exampleFile} | jq '.panoramaPanels[]? | select(.name=="Label")'
 
 # Without jq
 node -e 'const d=JSON.parse(require("zlib").gunzipSync(require("fs").readFileSync("${exampleFile}")));console.log(d.enums.find(e=>e.name=="MoveType_t").members)'

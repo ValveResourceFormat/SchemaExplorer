@@ -5,6 +5,7 @@ import { GAME_LIST, type GameId } from "../../games-list";
 import { getGameContext, sameSchemaPage } from "../../data/derived";
 import { buildHash } from "../../utils/filtering";
 import { searchForSection, type SearchMode } from "../../utils/section-search";
+import { parsePanoramaSearch, searchPanoramaResults } from "../../utils/panorama-filtering";
 import { GameIcon, KindIcon, UiIcon } from "../kind-icon/KindIcon";
 import { Link } from "../Link";
 import {
@@ -87,7 +88,10 @@ function GameRows({ section, onNavigate }: { section: SearchMode; onNavigate: ()
       const page = sameSchemaPage(context.declarations, module, scope);
       return { pathname: schemaPath(gameId, page.module, page.scope), hash };
     }
-    if (context.consoleItems.length > 0) {
+    if (section === "panorama" && context.panoramaPanels.length > 0) {
+      return { pathname: sectionPath(gameId, "panorama"), hash };
+    }
+    if (section === "console" && context.consoleItems.length > 0) {
       return { pathname: consolePath(gameId), hash };
     }
     return {
@@ -157,24 +161,41 @@ function SectionRows({
   const context = useContext(DeclarationsContext);
   const { search } = useContext(SearchContext);
   const other = useContext(OtherSectionContext)!;
-  if (context.consoleItems.length === 0) return null;
+  const hasConsole = context.consoleItems.length > 0;
+  const hasPanorama = context.panoramaPanels.length > 0;
+  if (!hasConsole && !hasPanorama) return null;
 
   // Each section's results for the search, or all it has without one. The other section has
   // none when the search uses filters only this one has
   const countText = (mode: SearchMode) => {
     if (mode === section) return count ?? sectionTotal(context, mode).toLocaleString("en-US");
     if (!search) return sectionTotal(context, mode).toLocaleString("en-US");
-    return other.count !== null && other.count.toLocaleString("en-US");
+    if (mode === other.section) return other.count !== null && other.count.toLocaleString("en-US");
+    if (mode === "panorama") {
+      const carried = searchForSection(search, "panorama");
+      if (!carried.search || !carried.complete) return false;
+      return searchPanoramaResults(
+        context,
+        parsePanoramaSearch(carried.search),
+      ).length.toLocaleString("en-US");
+    }
+    return sectionTotal(context, mode).toLocaleString("en-US");
   };
 
-  // The current section goes back to its start. The other section takes the search with it
+  // The current section goes back to its start. Another section takes the search with it
   const row = (mode: SearchMode) => {
     const current = mode === section;
     const text = countText(mode);
+    const carried = searchForSection(search, mode).search;
+    const to = current
+      ? sectionPath(context.game, mode)
+      : mode === other.section
+        ? other.to
+        : { pathname: sectionPath(context.game, mode), hash: buildHash({ search: carried }) };
     return (
       <NavRow
         key={mode}
-        to={current ? sectionPath(context.game, mode) : other.to}
+        to={to}
         onClick={onNavigate}
         data-current={current || undefined}
         aria-current={current ? "true" : undefined}
@@ -190,7 +211,8 @@ function SectionRows({
     <Group aria-label="Sections">
       <GroupLabel>Section</GroupLabel>
       {row("schemas")}
-      {row("console")}
+      {hasConsole && row("console")}
+      {hasPanorama && row("panorama")}
     </Group>
   );
 }

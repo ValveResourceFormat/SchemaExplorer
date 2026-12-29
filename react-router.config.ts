@@ -22,9 +22,18 @@ export default {
             const data: SchemasJson = JSON.parse(
               await readFile(`schemas/${game.id}.json`, "utf-8"),
             );
-            const { declarations, consoleItems, entities } = parseSchemas(data);
+            const { declarations, consoleItems, entities, panoramaPanels } = parseSchemas(data);
 
             if (consoleItems.length > 0) paths.push(`/${game.id}/convars`);
+            if (panoramaPanels.length > 0) {
+              paths.push(`/${game.id}/panorama`);
+              const panelLimit = process.env.PRERENDER_ALL ? 0 : 10;
+              let panelCount = 0;
+              for (const panel of panoramaPanels) {
+                paths.push(`/${game.id}/panorama/${panel.module}/${panel.name}`);
+                if (panelLimit && ++panelCount >= panelLimit) break;
+              }
+            }
 
             const limit = process.env.PRERENDER_ALL ? 0 : 10;
             let count = 0;

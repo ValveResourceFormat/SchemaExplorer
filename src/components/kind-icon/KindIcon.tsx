@@ -21,6 +21,7 @@ export type IconKind =
   | "output"
   | "convar"
   | "command"
+  | "panel"
   | "flag"
   | "module"
   | "intrinsic"

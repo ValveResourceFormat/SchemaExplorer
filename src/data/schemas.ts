@@ -20,6 +20,7 @@ import type {
   SchemaFieldType,
   SchemaMetadataEntry,
   SchemaMetadataValue,
+  PanoramaPanel,
 } from "./types.ts";
 import { compareModuleNames } from "./modules.ts";
 import { INTRINSIC_MODULE, intrinsicDeclarations } from "./intrinsics.ts";
@@ -341,6 +342,14 @@ interface RawConCommand {
   help?: string;
 }
 
+interface RawPanoramaPanel {
+  name: string;
+  module: string;
+  parent?: string;
+  factory?: boolean;
+  attributes?: string[];
+}
+
 interface RawEntityClass {
   class: string;
   module: string;
@@ -369,6 +378,7 @@ export interface SchemasJson {
   convars?: RawConVar[];
   commands?: RawConCommand[];
   entities?: RawEntityClass[];
+  panoramaPanels?: RawPanoramaPanel[];
   revision?: number;
   version_date?: string;
   version_time?: string;
@@ -451,6 +461,19 @@ export function parseEntities(raw: RawEntityClass[]): EntityClass[] {
   });
 }
 
+/** Panel types in module order, then by name. A missing key is a dump without panel data */
+export function parsePanoramaPanels(raw: RawPanoramaPanel[] | undefined): PanoramaPanel[] {
+  return (raw ?? [])
+    .map((p) => ({
+      name: p.name,
+      module: p.module,
+      parent: p.parent,
+      factory: p.factory !== false,
+      attributes: p.attributes ?? [],
+    }))
+    .sort((a, b) => compareModuleNames(a.module, b.module) || compareNames(a, b));
+}
+
 export function parseSchemas(data: SchemasJson) {
   const classes = data.classes as SchemaClass[];
   for (const c of classes) {
@@ -497,6 +520,7 @@ export function parseSchemas(data: SchemasJson) {
     declarations,
     consoleItems: parseConsole(data),
     entities: parseEntities(data.entities ?? []),
+    panoramaPanels: parsePanoramaPanels(data.panoramaPanels),
     metadata: {
       revision: data.revision ?? 0,
       versionDate: data.version_date ?? "",

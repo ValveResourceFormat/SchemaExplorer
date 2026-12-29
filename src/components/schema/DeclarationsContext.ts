@@ -3,6 +3,7 @@ import { href } from "react-router";
 import type { GameContext } from "../../data/derived";
 import { DEFAULT_GAME } from "../../games-list";
 import { buildEntityLookups } from "../../data/derived";
+import { buildPanoramaLookups } from "../../data/panorama";
 import type { SearchMode } from "../../utils/section-search";
 
 export type { GameContext } from "../../data/derived";
@@ -35,9 +36,16 @@ export function consolePath(game: string): string {
   return href("/:game/convars", { game });
 }
 
-/** Where a section starts, the game's home or its convars page */
+export function panoramaPath(game: string, module?: string, name?: string): string {
+  if (module && name) return href("/:game/panorama/:module/:name", { game, module, name });
+  return href("/:game/panorama", { game });
+}
+
+/** Where a section starts, the game's home, its convars page, or its panorama page */
 export function sectionPath(game: string, section: SearchMode): string {
-  return section === "console" ? consolePath(game) : schemaPath(game);
+  if (section === "console") return consolePath(game);
+  if (section === "panorama") return panoramaPath(game);
+  return schemaPath(game);
 }
 
 export const DeclarationsContext = createContext<GameContext>({
@@ -52,5 +60,8 @@ export const DeclarationsContext = createContext<GameContext>({
   enumConVars: new Map(),
   hasNetwork: false,
   ...buildEntityLookups([], new Map()),
+  ...buildPanoramaLookups([]),
+  panoramaExclusive: new Set(),
+  otherPanoramaByName: new Map(),
   error: null,
 });

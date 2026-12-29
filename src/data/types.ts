@@ -257,3 +257,25 @@ export interface EntityClass {
   inputs: EntityInput[];
   outputs: EntityOutput[];
 }
+
+/**
+ * A Panorama panel type from static factory registration. The dump has XML type names, parent
+ * types, and the XML attributes the factory lists. JavaScript methods and properties are not
+ * dumped. If this changes, update the pseudo-schema in scripts/generate-llms.ts (llms.txt)
+ */
+export interface PanoramaPanel {
+  name: string;
+  module: string;
+  /** Parent panel type name in the same module. Omitted when the type has no parent */
+  parent?: string;
+  /**
+   * false for a reserved name without a create factory. A normal creatable type omits the key
+   * in the dump; parsing stores true
+   */
+  factory: boolean;
+  /**
+   * XML attribute names the factory lists, sorted. Empty when the factory lists none. Panel lists
+   * the shared attributes panorama registers for every panel type
+   */
+  attributes: string[];
+}
