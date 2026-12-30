@@ -16,19 +16,18 @@
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
-    "@react-router/node": "^8.5.3",
-    "@tanstack/react-virtual": "^3.14.30",
+    "@tanstack/react-virtual": "^3.15.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
-    "@linaria/react": "^8.4.0",
-    "@react-router/dev": "^8.5.3",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@linaria/react": "^8.5.2",
+    "@react-router/dev": "^8.5.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@wyw-in-js/vite": "2.4.4",
-    "vite-plus": "^1.8.0"
+    "@wyw-in-js/vite": "^2.9.1",
+    "vite-plus": "^1.12.0"
   }
 }
