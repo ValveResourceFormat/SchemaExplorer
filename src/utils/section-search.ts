@@ -2,6 +2,7 @@ import type { GameContext } from "../data/derived";
 import { isFilterPrefix, isLoneFilterTag } from "./filtering";
 import { nameMatchTier, TIER_FUZZY, TIER_PREFIX } from "./match-score";
 import { isConsoleFilterWord, isLoneConsoleTag, type ConsoleMatch } from "./console-filtering";
+import { isLonePanoramaTag, isPanoramaFilterWord } from "./panorama-filtering";
 import { joinLoneTags } from "./search-words";
 import { strippedFieldName } from "./search-index";
 import {
@@ -14,26 +15,32 @@ import {
   type SearchRow,
 } from "./search-types";
 
-export type SearchMode = "schemas" | "console";
+export type SearchMode = "schemas" | "console" | "panorama";
+
+function sectionKeepsTag(section: SearchMode, word: string): boolean {
+  const schemaTag = isFilterPrefix(word);
+  const consoleTag = isConsoleFilterWord(word);
+  const panoramaTag = isPanoramaFilterWord(word);
+  if (!schemaTag && !consoleTag && !panoramaTag) return true;
+  if (section === "schemas") return schemaTag;
+  if (section === "console") return consoleTag;
+  return panoramaTag;
+}
 
 /**
- * The search as a section understands it, without the filter tags of the other section.
+ * The search as a section understands it, without the filter tags of the other sections.
  * `complete` is false when the function dropped a tag. The results are then not for the same search
  */
 export function searchForSection(
   search: string,
   section: SearchMode,
 ): { search: string; complete: boolean } {
-  const isLoneTag = (word: string) => isLoneFilterTag(word) || isLoneConsoleTag(word);
-  const isTag = (word: string) => isFilterPrefix(word) || isConsoleFilterWord(word);
+  const isLoneTag = (word: string) =>
+    isLoneFilterTag(word) || isLoneConsoleTag(word) || isLonePanoramaTag(word);
+  const isTag = (word: string) =>
+    isFilterPrefix(word) || isConsoleFilterWord(word) || isPanoramaFilterWord(word);
   const words = joinLoneTags(search.split(/\s+/).filter(Boolean), isLoneTag, isTag);
-  const kept = words.filter((word) => {
-    const lower = word.toLowerCase();
-    const schemaTag = isFilterPrefix(lower);
-    const consoleTag = isConsoleFilterWord(lower);
-    if (!schemaTag && !consoleTag) return true;
-    return section === "schemas" ? schemaTag : consoleTag;
-  });
+  const kept = words.filter((word) => sectionKeepsTag(section, word.toLowerCase()));
   return { search: kept.join(" "), complete: kept.length === words.length };
 }
 

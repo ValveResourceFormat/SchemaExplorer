@@ -344,6 +344,16 @@ describe("parseSchemas", () => {
     });
   });
 
+  it("parses panorama panel types from the fixture dump", () => {
+    expect(
+      parsedSchemas.panoramaPanels.some((p) => p.name === "Label" && p.module === "client"),
+    ).toBe(true);
+    expect(
+      parsedSchemas.panoramaPanels.find((p) => p.name === "Panel" && p.module === "client")
+        ?.attributes,
+    ).toEqual(["class", "hittest", "id", "style"]);
+  });
+
   it("parses enum values past 2^53 exactly, from strings and from older dumps' numbers", () => {
     const decl = findDecl("TestWideEnum_t");
     if (decl?.kind !== "enum") throw new Error("Expected enum");

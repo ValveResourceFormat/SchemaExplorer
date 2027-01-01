@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState, useTransition 
 import { useLocation, useNavigate } from "react-router";
 import { buildHash } from "../../utils/filtering";
 import { getConsoleStats } from "../../utils/console-filtering";
+import { getPanoramaStats } from "../../utils/panorama-filtering";
 import { styled } from "@linaria/react";
 import { hover } from "../interaction-styles";
 import { SearchContext } from "./SearchContext";
@@ -135,11 +136,39 @@ const CONSOLE_SEARCH_TAGS: readonly SearchTag[] = [
   },
 ];
 
+const PANORAMA_SEARCH_TAGS: readonly SearchTag[] = [
+  {
+    tag: "module:",
+    icon: "module",
+    description: "Filter by registering module",
+    example: "e.g. module:client",
+  },
+  {
+    tag: "parent:",
+    icon: "derived-class",
+    description: "Filter by parent type in the parent chain",
+    example: "e.g. parent:Label",
+  },
+  {
+    tag: "attribute:",
+    icon: "keyvalue",
+    description: "Filter by XML attribute, including inherited, -attribute: excludes",
+    example: "e.g. attribute:text -attribute:html",
+  },
+  {
+    tag: "reserved:",
+    icon: "lock",
+    description: "Filter reserved names or creatable types",
+    example: "e.g. reserved:reserved",
+  },
+];
+
 export function getSearchTags(
   mode: SearchMode,
   { hasEntities, hasNetwork }: { hasEntities: boolean; hasNetwork: boolean },
 ): readonly SearchTag[] {
   if (mode === "console") return CONSOLE_SEARCH_TAGS;
+  if (mode === "panorama") return PANORAMA_SEARCH_TAGS;
   return SEARCH_TAGS.filter((t) => (!t.entities || hasEntities) && (!t.network || hasNetwork));
 }
 
@@ -155,7 +184,7 @@ function shouldShowFirstLevelPopup(input: string): boolean {
 
 /** Only console tags can be negated with a leading "-" */
 function negationPrefix(word: string, mode: SearchMode): "-" | "" {
-  return mode === "console" && word.startsWith("-") ? "-" : "";
+  return (mode === "console" || mode === "panorama") && word.startsWith("-") ? "-" : "";
 }
 
 function filterTags(tags: readonly SearchTag[], lastWord: string, mode: SearchMode) {
@@ -208,6 +237,18 @@ function getConsoleSuggestions(items: GameContext["consoleItems"]): ValueSuggest
     { tag: "module:", header: "Modules", values: sorted.modules, counts: modules },
     { tag: "flag:", header: "Flags", values: sorted.flags, counts: flags },
     { tag: "type:", header: "Types", values: sorted.types, counts: types },
+  ];
+}
+
+function getPanoramaSuggestions(
+  lookups: Pick<GameContext, "panoramaPanels" | "panoramaByKey">,
+): ValueSuggestions[] {
+  const { sorted, modules, parents, attributes, reserved } = getPanoramaStats(lookups);
+  return [
+    { tag: "module:", header: "Modules", values: sorted.modules, counts: modules },
+    { tag: "parent:", header: "Parent types", values: sorted.parents, counts: parents },
+    { tag: "attribute:", header: "XML attributes", values: sorted.attributes, counts: attributes },
+    { tag: "reserved:", header: "Reserved", values: sorted.reserved, counts: reserved },
   ];
 }
 
@@ -452,8 +493,8 @@ export function SearchBox({
   mode?: SearchMode;
 }) {
   const { search } = useContext(SearchContext);
-  const { game, declarations, entities, designNames, consoleItems, hasNetwork } =
-    useContext(DeclarationsContext);
+  const context = useContext(DeclarationsContext);
+  const { game, declarations, entities, designNames, consoleItems, hasNetwork } = context;
   const baseUrl = sectionPath(game, mode);
   const hasEntities = entities.length > 0;
   const tags = getSearchTags(mode, { hasEntities, hasNetwork });
@@ -476,6 +517,7 @@ export function SearchBox({
 
   const valueSuggestions = useMemo((): ValueSuggestions[] => {
     if (mode === "console") return getConsoleSuggestions(consoleItems);
+    if (mode === "panorama") return getPanoramaSuggestions(context);
     const list: ValueSuggestions[] = [
       { tag: "module:", header: "Modules", values: [...declarations.keys()], label: moduleLabel },
       { tag: "metadata:", header: "Metadata Keys", values: getMetadataKeys(declarations) },
@@ -485,7 +527,7 @@ export function SearchBox({
       list.push({ tag: "entity:", header: "Entities", values: designNames });
     }
     return list;
-  }, [mode, consoleItems, declarations, hasEntities, designNames]);
+  }, [mode, consoleItems, context, declarations, hasEntities, designNames]);
 
   const lastWord = getLastWord(inputValue);
   const filteredTags = filterTags(tags, lastWord, mode);
@@ -602,7 +644,14 @@ export function SearchBox({
       {!inputValue && !isFocused && (
         <SearchPlaceholder>
           Type <kbd>/</kbd>{" "}
-          <span>to search {mode === "console" ? "convars and commands" : "schemas"}</span>
+          <span>
+            to search{" "}
+            {mode === "console"
+              ? "convars and commands"
+              : mode === "panorama"
+                ? "panel types"
+                : "schemas"}
+          </span>
         </SearchPlaceholder>
       )}
       <MainSearchInput

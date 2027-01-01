@@ -16,6 +16,7 @@ import { SearchResultContext, type PageSearch } from "./SearchResultContext";
 export const SECTIONS = {
   schemas: { label: "Schemas", icon: "class" },
   console: { label: "ConVars & Commands", icon: "convar" },
+  panorama: { label: "Panorama", icon: "panel" },
 } as const satisfies Record<SearchMode, { label: string; icon: string }>;
 
 /**
@@ -28,7 +29,9 @@ function searchOtherSection(
   pageSearch: PageSearch,
 ): SectionResults | null {
   const { search: query, complete } = searchForSection(pageSearch.query, section);
-  if (!query || !complete || context.consoleItems.length === 0) return null;
+  if (!query || !complete) return null;
+  if (section === "console" && context.consoleItems.length === 0) return null;
+  if (section === "panorama") return null;
 
   if (section === "console") {
     const parsed = parseConsoleSearch(query);
@@ -42,6 +45,7 @@ function searchOtherSection(
 /** Everything a section lists without a search */
 export function sectionTotal(context: GameContext, section: SearchMode): number {
   if (section === "console") return context.consoleItems.length;
+  if (section === "panorama") return context.panoramaPanels.length;
   let total = 0;
   for (const moduleMap of context.declarations.values()) total += moduleMap.size;
   return total;

@@ -7533,6 +7533,66 @@
       "name": "TestWideEnum_t"
     }
   ],
+  "panoramaPanels": [
+    {
+      "name": "Panel",
+      "module": "client",
+      "attributes": ["class", "hittest", "id", "style"]
+    },
+    {
+      "name": "Label",
+      "module": "client",
+      "parent": "Panel",
+      "attributes": [
+        "allowtextselection",
+        "html",
+        "htmlescapednewlines",
+        "text",
+        "trusted",
+        "unlocalized"
+      ]
+    },
+    {
+      "name": "Image",
+      "module": "client",
+      "parent": "Panel",
+      "attributes": ["src"]
+    },
+    {
+      "name": "CitadelRotatableScenePanelNew",
+      "module": "client",
+      "parent": "CitadelScenePanel",
+      "attributes": ["acceleration", "rotate"]
+    },
+    { "name": "CitadelScenePanel", "module": "client", "parent": "Panel" },
+    { "name": "BaseScrollBar", "module": "client", "parent": "Panel", "factory": false },
+    { "name": "a", "module": "client", "factory": false },
+    {
+      "name": "Panel",
+      "module": "panoramauiclient",
+      "attributes": ["class", "hittest", "id", "style"]
+    },
+    {
+      "name": "Label",
+      "module": "panoramauiclient",
+      "parent": "Panel",
+      "attributes": [
+        "allowtextselection",
+        "html",
+        "htmlescapednewlines",
+        "text",
+        "trusted",
+        "unlocalized"
+      ]
+    },
+    {
+      "name": "Image",
+      "module": "panoramauiclient",
+      "parent": "Panel",
+      "attributes": ["src"]
+    },
+    { "name": "a", "module": "panoramauiclient", "factory": false }
+  ],
   "revision": 0,
   "version_date": "test",
   "version_time": "test"

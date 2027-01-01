@@ -2,7 +2,7 @@
 
 Notes for working on SchemaExplorer. What it is and how to run it are in the [README](README.md).
 
-SchemaExplorer shows the `schemas.json` that [DumpSource2](https://github.com/ValveResourceFormat/DumpSource2) writes for each game: schema classes and enums, convars and commands, entity classes, and the network data. It's a static site: React Router prerenders every page, and the client fetches the gzipped JSON.
+SchemaExplorer shows the `schemas.json` that [DumpSource2](https://github.com/ValveResourceFormat/DumpSource2) writes for each game: schema classes and enums, convars and commands, entity classes, the network data, and Panorama panel types. It's a static site: React Router prerenders every page, and the client fetches the gzipped JSON.
 
 ## Data
 
@@ -27,7 +27,7 @@ SchemaExplorer shows the `schemas.json` that [DumpSource2](https://github.com/Va
   - `intrinsics.ts` holds the layout of engine types that have no schema. Keep its entries even when no dump uses them.
   - `modules.ts` orders the modules and names them for display, with the intrinsics shown as "Engine types".
 - `src/utils/filtering.tsx` parses search and filters (`tag:value` terms). The search text lives in the URL hash (`#search=`), not the query string.
-- `src/components/schema/` has the class, enum, entity, and network views. `src/components/console/` has the convars and commands page.
+- `src/components/schema/` has the class, enum, entity, and network views. `src/components/console/` has the convars and commands page. `src/components/panorama/` has the Panorama panel types.
 - `scripts/` run at build time: they compress the schemas, flatten the prerendered pages, and write `llms.txt`, the sitemap, and last-modified dates.
 
 ## Modelling the engine
@@ -36,7 +36,8 @@ Some views model what the engine does with the data, instead of only listing it:
 - which fields a class sends (`network.ts`);
 - the flags and spawn order an entity class inherits, and its aliases (`derived.ts`);
 - which component class an entity gets (`derived.ts`);
-- which keyvalues apply to an entity (`derived.ts`).
+- which keyvalues apply to an entity (`derived.ts`);
+- which XML attributes a Panorama panel type accepts (`panorama.ts`).
 
 - These follow the game's binaries: `networksystem.dll`, `engine2.dll`, and the game's `server.dll` and `client.dll`. Find the code through the engine's own strings (log messages, asserts, convar names), never by address.
 - When the code depends on how the engine behaves, say so in a comment in plain terms: what the engine does, not where it was found. Mark anything without evidence in the binary as inferred.

@@ -89,8 +89,13 @@ export const SITE_NAME = "Source 2 Schema Explorer";
 export const SITE_ORIGIN = "https://s2v.app";
 export const BASE_PATH = "/SchemaExplorer";
 
-export function canonicalUrl(game?: string, module?: string, scope?: string): string {
-  return `${SITE_ORIGIN}${BASE_PATH}/${[game, module, scope].filter(Boolean).join("/")}`;
+export function canonicalUrl(
+  game?: string,
+  module?: string,
+  scope?: string,
+  name?: string,
+): string {
+  return `${SITE_ORIGIN}${BASE_PATH}/${[game, module, scope, name].filter(Boolean).join("/")}`;
 }
 
 /** Title, description, Open Graph and canonical tags of a page */
